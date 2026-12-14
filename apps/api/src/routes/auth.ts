@@ -9,7 +9,7 @@ import { REPLIED, type Handlers } from '../http/router.js';
 import { pkcePair } from '../lib/crypto.js';
 import { randomToken } from '../lib/ids.js';
 import { fakeAccessToken } from '../spotify/fake.js';
-import { SpotifyApiError, type SpotifyTokenSet } from '../spotify/gateway.js';
+import { SpotifyApiError, isPremiumProduct, type SpotifyTokenSet } from '../spotify/gateway.js';
 
 interface PkceState {
   verifier: string;
@@ -59,7 +59,7 @@ export async function completeLogin(ctx: AppContext, reply: FastifyReply, p: { t
   const profile = await ctx.spotify.getMe(p.tokens.accessToken);
   // Premium only: listening is the point, and Spotify only plays full tracks for Premium accounts.
   // New Free accounts aren't stored at all; someone who dropped Premium is marked and signed out everywhere.
-  if (profile.product !== 'premium') {
+  if (!isPremiumProduct(profile.product)) {
     const existing = await ctx.db.query.users.findFirst({ where: eq(users.spotifyUserId, profile.id) });
     if (existing) {
       await ctx.db.update(users).set({ isPremium: false }).where(eq(users.id, existing.id));

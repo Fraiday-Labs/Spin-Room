@@ -3,7 +3,7 @@ import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
 import { apiTokens, avatars, identityLinks, users } from '../db/schema.js';
 import { newId } from '../lib/ids.js';
-import type { SpotifyProfile } from '../spotify/gateway.js';
+import { isPremiumProduct, type SpotifyProfile } from '../spotify/gateway.js';
 
 export type UserRow = typeof users.$inferSelect;
 export type AvatarRow = typeof avatars.$inferSelect;
@@ -77,7 +77,7 @@ export function createUserService(ctx: AppContext) {
 
     async upsertFromSpotify(profile: SpotifyProfile, clientId: string | null): Promise<{ user: UserRow; created: boolean }> {
       const now = ctx.clock.now();
-      const isPremium = profile.product === 'premium';
+      const isPremium = isPremiumProduct(profile.product);
       const isAdmin = ctx.cfg.ADMIN_SPOTIFY_IDS.split(',')
         .map((s) => s.trim())
         .filter(Boolean)

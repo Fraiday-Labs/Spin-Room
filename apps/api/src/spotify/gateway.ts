@@ -11,9 +11,20 @@ export interface SpotifyProfile {
   id: string;
   displayName: string;
   email: string | null;
-  /** `premium`, `free`, `open`, … — only `premium` can run a speaker. */
+  /**
+   * `premium`, `free`, `open`, … — only Premium can run a speaker. `unknown` when Spotify leaves it
+   * out, which development-mode apps get since the February 2026 API changes.
+   */
   product: string;
   country: string | null;
+}
+
+/**
+ * Only an account Spotify names as Free is turned away. When Spotify doesn't say, let the user in:
+ * the Web Playback SDK still refuses non-Premium accounts when their speaker starts.
+ */
+export function isPremiumProduct(product: string): boolean {
+  return product !== 'free' && product !== 'open';
 }
 
 export interface PlaylistDetail {
