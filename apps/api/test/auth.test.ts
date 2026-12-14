@@ -138,7 +138,7 @@ describe('Spotify login (real mode, option B)', () => {
 
   it('starts PKCE with the user’s own Client ID and names failures', async () => {
     const clientId = 'a'.repeat(32);
-    let mode: 'mismatch' | 'not_allowlisted' | 'free' | 'ok' = 'mismatch';
+    let mode: 'mismatch' | 'not_allowlisted' | 'free' | 'no_product' | 'ok' = 'mismatch';
     const spotify = new RealSpotifyGateway({
       accountsUrl: 'https://accounts.test',
       apiUrl: 'https://api.test/v1',
@@ -154,7 +154,9 @@ describe('Spotify login (real mode, option B)', () => {
         '/v1/me': () =>
           mode === 'not_allowlisted'
             ? Response.json({ error: { status: 403, message: 'User not registered in the Developer Dashboard' } }, { status: 403 })
-            : Response.json({ id: 'frank', display_name: 'Frank', product: mode === 'free' ? 'free' : 'premium', email: 'f@x.test' }),
+            : mode === 'no_product'
+              ? Response.json({ id: 'gina', display_name: 'Gina' })
+              : Response.json({ id: 'frank', display_name: 'Frank', product: mode === 'free' ? 'free' : 'premium', email: 'f@x.test' }),
       }),
     });
     t = await createTestApp({ cfg: { SPOTIFY_MODE: 'real' }, spotify });
@@ -180,6 +182,11 @@ describe('Spotify login (real mode, option B)', () => {
     expect(free.headers.location).toContain('error=premium_required');
     expect(cookiesFrom(free).sr_at).toBeUndefined();
     expect(await t.ctx.db.query.users.findFirst({ where: eq(users.spotifyUserId, 'frank') })).toBeUndefined();
+    // Development-mode apps no longer get `product` from /me (February 2026): don't read that as Free.
+    mode = 'no_product';
+    const unknown = await run();
+    expect(unknown.headers.location).toBe('/lobby');
+    expect(await t.ctx.db.query.users.findFirst({ where: eq(users.spotifyUserId, 'gina') })).toMatchObject({ isPremium: true });
     mode = 'ok';
     const ok = await run();
     expect(ok.headers.location).toBe('/lobby');
