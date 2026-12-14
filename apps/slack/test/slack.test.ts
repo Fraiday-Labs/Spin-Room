@@ -267,7 +267,12 @@ describe('Slack app (Journey 4)', () => {
 
     await s.command('U-ALICE', `link ${room.slug}`);
     const card = s.slack.calls.find((c) => c.method === 'chat.postMessage' && c.body.channel === 'C1')!;
-    const joinUrl = (raw: unknown) => new URL(JSON.stringify(raw).match(/"text":"🎧 Join room"[^}]*\},"style":"primary","url":"([^"]+)"/)![1]!.replace(/\\u0026/g, '&'));
+    const joinUrl = (raw: unknown) =>
+      new URL(
+        JSON.stringify(raw)
+          .match(/"text":"🎧 Join room"[^}]*\},"style":"primary","url":"([^"]+)"/)![1]!
+          .replace(/\\u0026/g, '&'),
+      );
     const url = joinUrl(card.body.blocks);
     expect(url.pathname).toBe(`/r/${room.slug}`);
     expect(Object.fromEntries(url.searchParams)).toMatchObject({ speaker: '1', via: 'slack', team: 'T1', channel: 'C1' });
@@ -389,7 +394,13 @@ describe('helpers', () => {
   it('drops images from a card', () => {
     const b = withoutImages([
       { type: 'section', text: { type: 'mrkdwn', text: 'x' }, accessory: { type: 'image', image_url: 'https://a' } },
-      { type: 'context', elements: [{ type: 'image', image_url: 'https://b' }, { type: 'mrkdwn', text: 'DJ' }] },
+      {
+        type: 'context',
+        elements: [
+          { type: 'image', image_url: 'https://b' },
+          { type: 'mrkdwn', text: 'DJ' },
+        ],
+      },
     ]);
     expect(JSON.stringify(b)).not.toContain('image');
     expect(JSON.stringify(b)).toContain('DJ');
