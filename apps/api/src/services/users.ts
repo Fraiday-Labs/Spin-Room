@@ -89,7 +89,8 @@ export function createUserService(ctx: AppContext) {
           .set({
             isPremium,
             isAdmin: isAdmin || existing.isAdmin,
-            email: profile.email,
+            // Spinroom no longer asks Spotify for email; clear any address stored before that.
+            email: null,
             ...(clientId ? { spotifyClientId: clientId } : {}),
             deletedAt: null,
           })
@@ -106,7 +107,7 @@ export function createUserService(ctx: AppContext) {
           spotifyUserId: profile.id,
           spotifyClientId: clientId,
           displayName: profile.displayName.slice(0, 40) || profile.id,
-          email: profile.email,
+          email: null,
           avatarColor: color,
           avatarId: preset,
           presetAvatarId: preset,

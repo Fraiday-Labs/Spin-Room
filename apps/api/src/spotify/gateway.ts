@@ -10,7 +10,6 @@ export interface SpotifyTokenSet {
 export interface SpotifyProfile {
   id: string;
   displayName: string;
-  email: string | null;
   /**
    * `premium`, `free`, `open`, … — only Premium can run a speaker. `unknown` when Spotify leaves it
    * out, which development-mode apps get since the February 2026 API changes.
