@@ -8,12 +8,15 @@ import s from './Stage.module.css';
 
 const W = STAGE_W;
 const H = STAGE_H;
-const SLOT_X = [176, 240, 304];
+const SLOT_X = [172, 240, 308];
 const SPOT_X = [48, 144, 240, 336, 432];
 const BEAMS = ['violet', 'cyan', 'magenta', 'amber', 'violet'] as const;
 /** Booth slot → spotlight index (slots sit under spotlights 1–3). */
 const SLOT_SPOT = [1, 2, 3];
 const BOOTH_Y = 148;
+/** DJs at the booth: avatar width, and where their feet sit (hidden behind the booth front). */
+const DJ_W = 64;
+const DJ_FEET_Y = BOOTH_Y + 6;
 /** Crowd figures: avatar width on the 480×270 stage, and the top of the front row. */
 const CROWD_W = 32;
 const CROWD_Y = 206;
@@ -127,12 +130,14 @@ export function Stage({ snap, myId, onSelectMember }: { snap: RoomSnapshot; myId
             const m = members.get(b.userId);
             const x = SLOT_X[b.slot] ?? 240;
             const color = SLOT_COLORS[b.slot] ?? SLOT_COLORS[0];
+            // Tall enough that heads clear the laptops; height follows the avatar's own cell ratio.
+            const h = m ? Math.round(m.user.avatar.cell.h * (DJ_W / m.user.avatar.cell.w)) : DJ_W;
             return (
-              <div key={b.slot} className={s.dj} style={{ left: x - 24, top: BOOTH_Y - 46 }} data-testid={`dj-slot-${b.slot}`}>
+              <div key={b.slot} className={s.dj} style={{ left: x - DJ_W / 2, top: DJ_FEET_Y - h, width: DJ_W, height: h }} data-testid={`dj-slot-${b.slot}`}>
                 <span className={s.label} style={{ color }}>
                   {m?.user.displayName ?? 'DJ'}
                 </span>
-                {m && <AvatarSprite avatar={m.user.avatar} state={b.userId === activeDj ? 'dj' : 'booth'} width={48} paused={hidden} />}
+                {m && <AvatarSprite avatar={m.user.avatar} state={b.userId === activeDj ? 'dj' : 'booth'} width={DJ_W} paused={hidden} />}
               </div>
             );
           })}
