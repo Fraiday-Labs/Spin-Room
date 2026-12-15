@@ -62,6 +62,7 @@ export function AvatarSprite({
   paused,
   title,
   className,
+  bob,
 }: {
   avatar: AvatarRef;
   state: AvatarState;
@@ -69,11 +70,16 @@ export function AvatarSprite({
   paused?: boolean;
   title?: string;
   className?: string;
+  /**
+   * On the stage: still poses (uploaded avatars have one frame per state) bob in place so they
+   * aren't frozen. The number staggers the loop so a crowd doesn't move in lockstep.
+   */
+  bob?: number;
 }) {
   const find = (st: AvatarState) => avatar.rows.findIndex((r) => r.state === st);
   const idx = Math.max(0, find(state) >= 0 ? find(state) : find('idle'));
   const row = avatar.rows[idx] ?? avatar.rows[0]!;
-  return (
+  const sprite = (
     <SheetSprite
       sheetUrl={avatar.sheetUrl}
       cell={avatar.cell}
@@ -88,5 +94,16 @@ export function AvatarSprite({
       title={title}
       className={className}
     />
+  );
+  if (bob === undefined || row.frames >= 2) return sprite;
+  const motion = state === 'dj' ? s.nod : state === 'hype' ? s.jump : s.bob;
+  return (
+    <div
+      className={motion}
+      style={{ animationDelay: `${-bob * 0.17}s`, animationPlayState: paused ? 'paused' : undefined }}
+      data-motion={state === 'dj' ? 'nod' : state === 'hype' ? 'jump' : 'bob'}
+    >
+      {sprite}
+    </div>
   );
 }

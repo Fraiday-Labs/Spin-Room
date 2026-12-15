@@ -110,8 +110,6 @@
 
 .dj {
   position: absolute;
-  width: 48px;
-  height: 52px;
 }
 .label {
   position: absolute;
@@ -212,7 +210,6 @@
 }
 .fig {
   position: absolute;
-  width: 32px;
   padding: 0;
   border: 0;
   background: none;
@@ -227,7 +224,7 @@
 }
 .noPhones {
   position: absolute;
-  left: 11px;
+  left: calc(50% - 5px);
   top: -6px;
   width: 10px;
   height: 7px;
@@ -241,7 +238,7 @@
 .me::after {
   content: '';
   position: absolute;
-  left: 13px;
+  left: calc(50% - 3px);
   top: -5px;
   width: 6px;
   height: 3px;

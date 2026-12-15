@@ -8,15 +8,22 @@ import s from './Stage.module.css';
 
 const W = STAGE_W;
 const H = STAGE_H;
-const SLOT_X = [176, 240, 304];
+const SLOT_X = [172, 240, 308];
 const SPOT_X = [48, 144, 240, 336, 432];
 const BEAMS = ['violet', 'cyan', 'magenta', 'amber', 'violet'] as const;
 /** Booth slot → spotlight index (slots sit under spotlights 1–3). */
 const SLOT_SPOT = [1, 2, 3];
 const BOOTH_Y = 148;
-/** Crowd figures: avatar width on the 480×270 stage, and the top of the front row. */
-const CROWD_W = 32;
-const CROWD_Y = 206;
+/**
+ * One avatar size everywhere on the stage (booth and floor), wide enough that DJs' heads
+ * clear the laptops. Height follows each avatar's own cell ratio.
+ */
+const AVATAR_W = 56;
+/** Where DJs' feet sit (hidden behind the booth front). */
+const DJ_FEET_Y = BOOTH_Y + 6;
+/** Crowd: where the back row's feet stand on the floor, and the step between rows. */
+const CROWD_FEET_Y = 248;
+const CROWD_ROW_STEP = 9;
 const EQ_COLORS = ['#FF2BD6', '#FF4FA3', '#FFB000', '#FFD24A', '#7CF2B0', '#3DE2FF', '#5B2DFF', '#7A4DFF'];
 
 function useScale(ref: React.RefObject<HTMLDivElement | null>) {
@@ -127,12 +134,19 @@ export function Stage({ snap, myId, onSelectMember }: { snap: RoomSnapshot; myId
             const m = members.get(b.userId);
             const x = SLOT_X[b.slot] ?? 240;
             const color = SLOT_COLORS[b.slot] ?? SLOT_COLORS[0];
+            // Tall enough that heads clear the laptops; height follows the avatar's own cell ratio.
+            const h = m ? Math.round(m.user.avatar.cell.h * (AVATAR_W / m.user.avatar.cell.w)) : AVATAR_W;
             return (
-              <div key={b.slot} className={s.dj} style={{ left: x - 24, top: BOOTH_Y - 46 }} data-testid={`dj-slot-${b.slot}`}>
+              <div
+                key={b.slot}
+                className={s.dj}
+                style={{ left: x - AVATAR_W / 2, top: DJ_FEET_Y - h, width: AVATAR_W, height: h }}
+                data-testid={`dj-slot-${b.slot}`}
+              >
                 <span className={s.label} style={{ color }}>
                   {m?.user.displayName ?? 'DJ'}
                 </span>
-                {m && <AvatarSprite avatar={m.user.avatar} state={b.userId === activeDj ? 'dj' : 'booth'} width={48} paused={hidden} />}
+                {m && <AvatarSprite avatar={m.user.avatar} state={b.userId === activeDj ? 'dj' : 'booth'} width={AVATAR_W} paused={hidden} bob={b.slot * 3} />}
               </div>
             );
           })}
@@ -149,8 +163,10 @@ export function Stage({ snap, myId, onSelectMember }: { snap: RoomSnapshot; myId
             {crowd.map((m) => {
               const hsh = hash(m.user.id);
               const row = hsh % 3;
-              const x = 6 + (Math.floor(hsh / 3) % 440);
-              const y = CROWD_Y + row * 14;
+              const x = Math.floor(hsh / 3) % (W - AVATAR_W + 1);
+              const h = Math.round(m.user.avatar.cell.h * (AVATAR_W / m.user.avatar.cell.w));
+              const feet = CROWD_FEET_Y + row * CROWD_ROW_STEP;
+              const y = feet - h;
               const r = reactions.get(m.user.id) ?? 'idle';
               return (
                 <button
@@ -158,13 +174,13 @@ export function Stage({ snap, myId, onSelectMember }: { snap: RoomSnapshot; myId
                   type="button"
                   tabIndex={-1}
                   className={`${s.fig} ${m.presence === 'remote' ? s.remote : ''} ${m.user.id === myId ? s.me : ''}`}
-                  style={{ left: x, top: y, zIndex: y }}
+                  style={{ left: x, top: y, width: AVATAR_W, zIndex: feet }}
                   onClick={() => onSelectMember?.(m)}
                   title={m.user.displayName}
                   data-testid={`crowd-${m.user.id}`}
                 >
                   {/* The same avatar people chose and see at the booth, reacting to the track. */}
-                  <AvatarSprite avatar={m.user.avatar} state={r} width={CROWD_W} paused={hidden} />
+                  <AvatarSprite avatar={m.user.avatar} state={r} width={AVATAR_W} paused={hidden} bob={hsh % 7} />
                   {m.presence === 'remote' && <span className={s.noPhones} />}
                 </button>
               );
