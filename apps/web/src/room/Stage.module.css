@@ -219,9 +219,6 @@
 .fig > div {
   display: block;
 }
-.remote {
-  opacity: 0.45;
-}
 .noPhones {
   position: absolute;
   left: calc(50% - 5px);

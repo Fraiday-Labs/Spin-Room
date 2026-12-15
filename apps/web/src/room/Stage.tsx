@@ -173,7 +173,7 @@ export function Stage({ snap, myId, onSelectMember }: { snap: RoomSnapshot; myId
                   key={m.user.id}
                   type="button"
                   tabIndex={-1}
-                  className={`${s.fig} ${m.presence === 'remote' ? s.remote : ''} ${m.user.id === myId ? s.me : ''}`}
+                  className={`${s.fig} ${m.user.id === myId ? s.me : ''}`}
                   style={{ left: x, top: y, width: AVATAR_W, zIndex: feet }}
                   onClick={() => onSelectMember?.(m)}
                   title={m.user.displayName}
@@ -181,6 +181,7 @@ export function Stage({ snap, myId, onSelectMember }: { snap: RoomSnapshot; myId
                 >
                   {/* The same avatar people chose and see at the booth, reacting to the track. */}
                   <AvatarSprite avatar={m.user.avatar} state={r} width={AVATAR_W} paused={hidden} bob={hsh % 7} />
+                  {/* Listening without a speaker: a small no-headphones mark, never a faded avatar. */}
                   {m.presence === 'remote' && <span className={s.noPhones} />}
                 </button>
               );
