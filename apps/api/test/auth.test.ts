@@ -168,6 +168,7 @@ describe('Spotify login (real mode, option B)', () => {
       expect(loc.searchParams.get('client_id')).toBe(clientId);
       expect(loc.searchParams.get('code_challenge_method')).toBe('S256');
       expect(loc.searchParams.get('scope')).toContain('streaming');
+      expect(loc.searchParams.get('scope')).not.toContain('user-read-email');
       expect(cookiesFrom(start).sr_cid).toBe(clientId);
       const state = loc.searchParams.get('state');
       return t.app.inject({ method: 'GET', url: `/v1/auth/spotify/callback?code=c&state=${state}` });
@@ -186,7 +187,7 @@ describe('Spotify login (real mode, option B)', () => {
     mode = 'no_product';
     const unknown = await run();
     expect(unknown.headers.location).toBe('/lobby');
-    expect(await t.ctx.db.query.users.findFirst({ where: eq(users.spotifyUserId, 'gina') })).toMatchObject({ isPremium: true });
+    expect(await t.ctx.db.query.users.findFirst({ where: eq(users.spotifyUserId, 'gina') })).toMatchObject({ isPremium: true, email: null });
     mode = 'ok';
     const ok = await run();
     expect(ok.headers.location).toBe('/lobby');

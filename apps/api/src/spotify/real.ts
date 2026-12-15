@@ -123,7 +123,7 @@ export class RealSpotifyGateway implements SpotifyGateway {
 
   async getMe(token: string): Promise<SpotifyProfile> {
     const j = await this.api(token, 'GET', '/me');
-    return { id: j.id, displayName: j.display_name ?? j.id, email: j.email ?? null, product: j.product ?? 'unknown', country: j.country ?? null };
+    return { id: j.id, displayName: j.display_name ?? j.id, product: j.product ?? 'unknown', country: j.country ?? null };
   }
 
   async searchTracks(token: string, q: string, limit: number): Promise<Track[]> {

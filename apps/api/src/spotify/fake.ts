@@ -150,7 +150,6 @@ export class FakeSpotifyGateway implements SpotifyGateway {
     return {
       id,
       displayName: id.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-      email: `${id}@example.test`,
       product: premium ? 'premium' : 'free',
       country: 'US',
     };
