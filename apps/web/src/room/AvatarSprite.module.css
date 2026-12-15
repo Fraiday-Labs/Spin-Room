@@ -10,11 +10,56 @@
     background-position-x: var(--strip);
   }
 }
+
+/* Still poses on the stage move in whole art pixels: a slow bob, a nod to the beat at the
+   booth, a hop on a thumbs-up. */
+.bob,
+.nod,
+.jump {
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.bob {
+  animation-name: bob;
+  animation-duration: 0.9s;
+  animation-timing-function: steps(2, jump-none);
+}
+.nod {
+  animation-name: nod;
+  animation-duration: 0.25s;
+  animation-timing-function: steps(2, jump-none);
+}
+.jump {
+  animation-name: jump;
+  animation-duration: 0.3s;
+  animation-timing-function: steps(3, jump-none);
+}
+@keyframes bob {
+  to {
+    transform: translateY(-1px);
+  }
+}
+@keyframes nod {
+  to {
+    transform: translateY(2px);
+  }
+}
+@keyframes jump {
+  to {
+    transform: translateY(-4px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .sprite {
+  .sprite,
+  .bob,
+  .nod,
+  .jump {
     animation: none;
   }
 }
-:global(.scene-paused) .sprite {
+:global(.scene-paused) .sprite,
+:global(.scene-paused) .bob,
+:global(.scene-paused) .nod,
+:global(.scene-paused) .jump {
   animation-play-state: paused;
 }
